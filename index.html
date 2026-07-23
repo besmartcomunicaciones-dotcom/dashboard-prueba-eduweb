@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>EDUWEB · Social Media Insights · Junio 2026</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<style>
+:root{
+  /* --- Colores de marca: se recalculan por JS desde BRAND (ver script debajo) --- */
+  --purple:#602B7A;
+  --purple-dark:#43205a;
+  --purple-soft:#8a4aa8;
+  --yellow:#FFD749;
+  --yellow-dark:#e0a800;
+  --mint:#33DFC0;
+  --mint-dark:#1fae95;
+  --raspberry:#F44C75;
+  --bg:#f7f5fa;
+  --text-dark:#241430;
+  --text-muted:#7c6f88;
+  --border:#eae5f0;
+  --surface-tint:#f6f2fa;
+
+  /* --- Fijos: NO se recalculan por marca (identidad de plataforma / semantica universal) --- */
+  --card-bg:#ffffff;
+  --success:#0e8f74;
+  --danger:#c22753;
+  --fb-primary:#4c47c9;
+  --fb-light:#7d78e0;
+  --fb-bg:#e7e6fb;
+  --ig-primary:#c22a6b;
+  --ig-bg:#fde4ef;
+  --shadow: 0 4px 18px rgba(20,10,30,0.08);
+  --shadow-hover: 0 8px 28px rgba(20,10,30,0.14);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background:var(--bg);
+  color:var(--text-dark);
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ===== LAYOUT ===== */
+.app{display:flex;min-height:100vh;}
+
+.sidebar{
+  width:270px;
+  flex-shrink:0;
+  background:linear-gradient(180deg, var(--purple) 0%, var(--purple-dark) 100%);
+  color:#fff;
+  position:fixed;
+  top:0; left:0; bottom:0;
+  display:flex;
+  flex-direction:column;
+  padding:28px 0 20px;
+  z-index:10;
+  box-shadow: 4px 0 24px color-mix(in srgb, var(--text-dark) 18%, transparent);
+}
+.sidebar-brand{
+  padding:0 24px 22px;
+  border-bottom:1px solid rgba(255,255,255,0.14);
+  margin-bottom:14px;
+}
+.sidebar-brand .brand-title{
+  font-weight:800;
+  font-size:17px;
+  letter-spacing:0.2px;
+  color:#fff;
+}
+.sidebar-brand .brand-sub{
+  font-size:11.5px;
+  color:var(--yellow);
+  font-weight:600;
+  margin-top:3px;
+  letter-spacing:0.4px;
+}
+.nav-list{list-style:none;margin:0;padding:0 12px;flex:1;overflow-y:auto;}
+.nav-item{margin-bottom:4px;}
+.nav-link{
+  display:flex;
+  align-items:center;
+  gap:11px;
+  padding:11px 14px;
+  border-radius:12px;
+  color:rgba(255,255,255,0.78);
+  font-size:13.5px;
+  font-weight:600;
+  cursor:pointer;
+  transition: background .25s ease, color .25s ease, transform .15s ease;
+  user-select:none;
+}
+.nav-link .ic{width:18px;height:18px;flex-shrink:0;opacity:0.85;}
+.nav-link:hover{background:rgba(255,255,255,0.08);color:#fff;}
+.nav-link.active{
+  background:var(--yellow);
+  color:var(--purple-dark);
+  box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+}
+.nav-link.active .ic{opacity:1;}
+.sidebar-footer{
+  padding:16px 24px 0;
+  border-top:1px solid rgba(255,255,255,0.14);
+  font-size:10.5px;
+  color:rgba(255,255,255,0.55);
+  line-height:1.5;
+}
+
+.main{
+  margin-left:270px;
+  flex:1;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+}
+
+.topbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:18px 34px;
+  background:#fff;
+  border-bottom:1px solid var(--border);
+  position:sticky;
+  top:0;
+  z-index:5;
+  box-shadow:0 2px 10px color-mix(in srgb, var(--purple) 5%, transparent);
+}
+.topbar .period-pill{
+  font-size:12px;
+  font-weight:700;
+  color:var(--purple);
+  background:color-mix(in srgb, var(--purple) 8%, transparent);
+  padding:6px 14px;
+  border-radius:20px;
+  border:1px solid color-mix(in srgb, var(--purple) 15%, transparent);
+}
+
+.content{
+  padding:32px 34px 60px;
+  max-width:1180px;
+  width:100%;
+  margin:0 auto;
+}
+
+.tab-panel{display:none;}
+.tab-panel.active{display:block;animation:fadeIn .45s ease;}
+@keyframes fadeIn{
+  from{opacity:0; transform:translateY(6px);}
+  to{opacity:1; transform:translateY(0);}
+}
+
+/* ===== TYPOGRAPHY ===== */
+h1.page-title{font-size:26px;font-weight:800;color:var(--purple);margin:0 0 4px;}
+p.page-sub{font-size:14px;color:var(--text-muted);margin:0 0 26px;}
+h2.section-title{font-size:18px;font-weight:800;color:var(--purple-dark);margin:36px 0 14px;display:flex;align-items:center;gap:9px;}
+h2.section-title:first-of-type{margin-top:0;}
+h2.section-title .bar{width:5px;height:20px;background:var(--yellow);border-radius:3px;display:inline-block;}
+h3.subsection-title{font-size:14.5px;font-weight:700;color:var(--purple);margin:22px 0 10px;}
+
+/* ===== KPI CARDS ===== */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:8px;}
+.kpi-card{
+  background:var(--card-bg);
+  border-radius:16px;
+  padding:18px 20px;
+  box-shadow:var(--shadow);
+  border:1px solid var(--border);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.kpi-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-hover);}
+.kpi-card .kpi-label{font-size:12px;color:var(--text-muted);font-weight:600;margin-bottom:6px;}
+.kpi-card .kpi-value{font-size:26px;font-weight:800;color:var(--purple-dark);line-height:1.1;}
+.kpi-card .kpi-delta{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;margin-top:8px;padding:3px 9px;border-radius:20px;}
+.kpi-delta.up{color:var(--success);background:color-mix(in srgb, var(--mint) 18%, transparent);}
+.kpi-delta.down{color:var(--danger);background:color-mix(in srgb, var(--raspberry) 13%, transparent);}
+.kpi-delta.flat{color:var(--purple);background:color-mix(in srgb, var(--purple) 9%, transparent);}
+.kpi-card.accent-yellow{border-left:4px solid var(--yellow);}
+.kpi-card.accent-mint{border-left:4px solid var(--mint);}
+.kpi-card.accent-raspberry{border-left:4px solid var(--raspberry);}
+.kpi-card.accent-purple{border-left:4px solid var(--purple);}
+
+.split-tag{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:6px;margin-right:6px;}
+.tag-fb{background:var(--fb-bg);color:var(--fb-primary);}
+.tag-ig{background:var(--ig-bg);color:var(--ig-primary);}
+
+/* ===== BAR COMPARISON WIDGET ===== */
+.compare-widget{background:var(--card-bg);border-radius:16px;padding:20px 22px;box-shadow:var(--shadow);border:1px solid var(--border);}
+.compare-row{margin-bottom:16px;}
+.compare-row:last-child{margin-bottom:0;}
+.compare-row .compare-label{font-size:12.5px;font-weight:700;color:var(--text-dark);margin-bottom:6px;display:flex;justify-content:space-between;}
+.compare-track{display:flex;height:14px;border-radius:8px;overflow:hidden;background:var(--surface-tint);}
+.compare-fill{height:100%;display:flex;align-items:center;transition:width 1s ease;}
+.compare-fill.fb{background:linear-gradient(90deg,var(--fb-light),var(--fb-primary));}
+.compare-fill.ig{background:linear-gradient(90deg,var(--raspberry),var(--ig-primary));}
+
+/* ===== FEED CARDS (posts / reels) ===== */
+.feed-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:20px;margin-top:6px;}
+.feed-card{
+  background:var(--card-bg);
+  border-radius:18px;
+  overflow:hidden;
+  box-shadow:var(--shadow);
+  border:1px solid var(--border);
+  display:flex;
+  flex-direction:column;
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+.feed-card:hover{transform:translateY(-5px);box-shadow:var(--shadow-hover);}
+.feed-cover{
+  height:150px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+  color:#fff;
+}
+.feed-cover .play-ic{width:38px;height:38px;opacity:0.9;}
+.feed-cover .rank-badge{
+  position:absolute;top:10px;left:10px;
+  background:rgba(255,255,255,0.92);color:var(--purple-dark);
+  font-weight:800;font-size:11px;padding:3px 9px;border-radius:20px;
+}
+.feed-cover .type-badge{
+  position:absolute;top:10px;right:10px;
+  background:color-mix(in srgb, var(--text-dark) 35%, transparent);color:#fff;
+  font-weight:700;font-size:10px;padding:3px 8px;border-radius:20px;letter-spacing:0.3px;
+}
+.feed-embed{position:relative;background:var(--surface-tint);display:flex;justify-content:center;padding:10px 10px 0;min-height:420px;align-items:flex-start;}
+.feed-embed iframe{border-radius:8px;}
+.feed-embed blockquote.instagram-media{min-height:400px;}
+.feed-embed .rank-badge{
+  position:absolute;top:18px;left:18px;z-index:2;
+  background:rgba(255,255,255,0.92);color:var(--purple-dark);
+  font-weight:800;font-size:11px;padding:3px 9px;border-radius:20px;
+}
+.feed-embed .type-badge{
+  position:absolute;top:18px;right:18px;z-index:2;
+  background:color-mix(in srgb, var(--text-dark) 35%, transparent);color:#fff;
+  font-weight:700;font-size:10px;padding:3px 8px;border-radius:20px;letter-spacing:0.3px;
+}
+.feed-body{padding:14px 16px 16px;flex:1;display:flex;flex-direction:column;}
+.feed-date{font-size:11px;color:var(--text-muted);font-weight:600;margin-bottom:6px;}
+.feed-caption{font-size:12.5px;color:var(--text-dark);line-height:1.45;margin:0 0 12px;flex:1;}
+.feed-metrics{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;}
+.feed-metric{font-size:11px;font-weight:700;background:var(--surface-tint);color:var(--purple);padding:4px 8px;border-radius:8px;}
+.feed-metric.mint{background:color-mix(in srgb, var(--mint) 15%, transparent);color:var(--success);}
+.feed-metric.raspberry{background:color-mix(in srgb, var(--raspberry) 13%, transparent);color:var(--danger);}
+.feed-link{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  background:var(--purple);color:#fff;text-decoration:none;
+  font-size:12px;font-weight:700;padding:9px 14px;border-radius:10px;
+  transition:background .2s ease;
+}
+.feed-link:hover{background:var(--purple-dark);}
+.feed-link svg{width:13px;height:13px;}
+
+/* gradient covers cycling brand colors */
+.cover-1{background:linear-gradient(135deg,var(--purple),var(--purple-soft));}
+.cover-2{background:linear-gradient(135deg,var(--raspberry),var(--ig-primary));}
+.cover-3{background:linear-gradient(135deg,var(--mint),var(--mint-dark));}
+.cover-4{background:linear-gradient(135deg,var(--yellow),var(--yellow-dark));color:var(--purple-dark);}
+.cover-5{background:linear-gradient(135deg,var(--purple-soft),var(--purple-dark));}
+
+/* ===== TABLE ===== */
+.table-wrap{background:var(--card-bg);border-radius:16px;box-shadow:var(--shadow);border:1px solid var(--border);overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:600px;}
+thead th{
+  background:var(--surface-tint);
+  color:var(--purple);
+  font-weight:700;
+  text-align:left;
+  padding:12px 14px;
+  border-bottom:2px solid var(--border);
+  white-space:nowrap;
+}
+tbody td{padding:11px 14px;border-bottom:1px solid var(--border);color:var(--text-dark);white-space:nowrap;}
+tbody tr:last-child td{border-bottom:none;}
+tbody tr:hover{background:var(--surface-tint);}
+tbody td a{color:var(--purple);font-weight:700;text-decoration:none;}
+tbody td a:hover{text-decoration:underline;}
+.pill-num{font-weight:800;color:var(--purple-dark);}
+
+/* ===== PROGRESS BAR LIST (demografia) ===== */
+.demo-list{display:flex;flex-direction:column;gap:10px;}
+.demo-item .demo-label{display:flex;justify-content:space-between;font-size:12.5px;font-weight:600;margin-bottom:4px;}
+.demo-track{height:9px;border-radius:6px;background:var(--surface-tint);overflow:hidden;}
+.demo-fill{height:100%;border-radius:6px;}
+
+/* ===== DONUT ===== */
+.donut-wrap{display:flex;align-items:center;gap:26px;flex-wrap:wrap;}
+.donut-legend{display:flex;flex-direction:column;gap:10px;font-size:12.5px;font-weight:600;}
+.legend-dot{width:11px;height:11px;border-radius:3px;display:inline-block;margin-right:8px;}
+
+/* ===== GRID 2COL ===== */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:22px;}
+@media(max-width:900px){.grid-2{grid-template-columns:1fr;}}
+
+.panel-card{background:var(--card-bg);border-radius:16px;padding:22px 24px;box-shadow:var(--shadow);border:1px solid var(--border);}
+
+/* ===== TEXT BLOCKS (verbatim content) ===== */
+.text-block{background:var(--card-bg);border-radius:18px;padding:30px 34px;box-shadow:var(--shadow);border:1px solid var(--border);}
+.text-block.contingencia{border-top:5px solid var(--raspberry);}
+.text-block.insights{border-top:5px solid var(--mint);}
+.text-block.recomendaciones{border-top:5px solid var(--yellow);}
+.text-block p{font-size:14.5px;line-height:1.75;color:var(--text-dark);margin:0 0 18px;}
+.text-block ul{margin:0 0 18px;padding-left:22px;}
+.text-block ul li{font-size:14.5px;line-height:1.75;color:var(--text-dark);margin-bottom:14px;}
+.text-block ul li::marker{color:var(--purple);font-weight:800;}
+.audit-note{
+  background:linear-gradient(135deg, color-mix(in srgb, var(--raspberry) 8%, transparent), color-mix(in srgb, var(--purple) 6%, transparent));
+  border-left:4px solid var(--raspberry);
+  border-radius:10px;
+  padding:16px 20px;
+  font-size:13.5px;
+  line-height:1.7;
+  color:var(--text-dark);
+  margin-top:6px;
+}
+.audit-note strong{color:var(--raspberry);}
+
+/* ===== COVER PAGE (Portada) ===== */
+.cover-hero{
+  min-height:calc(100vh - 200px);
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:center;
+  position:relative;
+  padding:20px 10px;
+}
+.cover-hero .cover-eyebrow{
+  font-size:13px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;
+  color:var(--mint); margin-bottom:14px;
+}
+.cover-hero h1{
+  font-size:52px;font-weight:800;color:var(--purple);line-height:1.08;margin:0 0 18px;max-width:720px;
+}
+.cover-hero h1 span{color:var(--raspberry);}
+.cover-hero .cover-period{
+  font-size:17px;font-weight:600;color:var(--text-muted);margin-bottom:32px;
+}
+.cover-meta-grid{display:flex;gap:16px;flex-wrap:wrap;}
+.cover-meta-card{
+  background:#fff;border-radius:14px;padding:16px 22px;box-shadow:var(--shadow);border:1px solid var(--border);
+  min-width:150px;
+}
+.cover-meta-card .cm-label{font-size:11px;color:var(--text-muted);font-weight:700;text-transform:uppercase;letter-spacing:0.5px;}
+.cover-meta-card .cm-value{font-size:20px;font-weight:800;color:var(--purple-dark);margin-top:4px;}
+.cover-deco{position:absolute;right:0;top:0;opacity:0.9;pointer-events:none;}
+
+/* utility */
+.mt-0{margin-top:0;}
+.small-note{font-size:11.5px;color:var(--text-muted);margin-top:10px;}
+.chip-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;}
+.chip{font-size:11.5px;font-weight:700;background:var(--surface-tint);color:var(--purple);padding:5px 12px;border-radius:20px;}
+
+@media(max-width:820px){
+  .sidebar{width:220px;}
+  .main{margin-left:220px;}
+  .content{padding:24px 18px 50px;}
+  .cover-hero h1{font-size:34px;}
+}
+</style>
+<script>
+/* ============================================================
+   MOTOR DE COLOR DE MARCA — Be Smart Agency
+   Calcula automaticamente los tonos derivados (oscuro, suave,
+   texto, fondo, bordes) a partir de 4 colores base por cliente.
+   Reemplazar SOLO los valores de BRAND antes de entregar el HTML.
+   ============================================================ */
+const BRAND = {
+  primario:    "#000000",   /* sidebar, encabezados, texto principal */
+  secundario:  "#FFE31B", /* acento amarillo-equivalente */
+  terciario:   "#00A100",  /* acento mint-equivalente */
+  cuaternario: "#FC1304" /* acento raspberry-equivalente */
+};
+
+function hexToHsl(hex){
+  hex = hex.replace('#','');
+  let r=parseInt(hex.substring(0,2),16)/255, g=parseInt(hex.substring(2,4),16)/255, b=parseInt(hex.substring(4,6),16)/255;
+  let max=Math.max(r,g,b), min=Math.min(r,g,b), h, s, l=(max+min)/2;
+  if(max===min){ h=s=0; }
+  else{
+    let d=max-min;
+    s = l>0.5 ? d/(2-max-min) : d/(max+min);
+    switch(max){
+      case r: h=(g-b)/d+(g<b?6:0); break;
+      case g: h=(b-r)/d+2; break;
+      default: h=(r-g)/d+4;
+    }
+    h/=6;
+  }
+  return [h*360, s*100, l*100];
+}
+function hslToHex(h,s,l){
+  h/=360; s/=100; l/=100;
+  let r,g,b;
+  if(s===0){ r=g=b=l; }
+  else{
+    const hue2rgb=(p,q,t)=>{
+      if(t<0)t+=1; if(t>1)t-=1;
+      if(t<1/6) return p+(q-p)*6*t;
+      if(t<1/2) return q;
+      if(t<2/3) return p+(q-p)*(2/3-t)*6;
+      return p;
+    };
+    const q = l<0.5 ? l*(1+s) : l+s-l*s;
+    const p = 2*l-q;
+    r=hue2rgb(p,q,h+1/3); g=hue2rgb(p,q,h); b=hue2rgb(p,q,h-1/3);
+  }
+  const toHex=x=>{ const v=Math.round(x*255); return v.toString(16).padStart(2,'0'); };
+  return '#'+toHex(r)+toHex(g)+toHex(b);
+}
+/* ajusta luminosidad (dl) y opcionalmente saturacion (ds) de un hex */
+function adjust(hex, dl, ds){
+  ds = ds || 0;
+  let [h,s,l] = hexToHsl(hex);
+  s = Math.min(100, Math.max(0, s+ds));
+  l = Math.min(97, Math.max(3, l+dl));
+  return hslToHex(h,s,l);
+}
+/* mezcla un hex hacia otro color objetivo (0-100%), util para tintes casi blancos */
+function tintToward(hex, target, amount){
+  hex=hex.replace('#',''); target=target.replace('#','');
+  const r1=parseInt(hex.substring(0,2),16), g1=parseInt(hex.substring(2,4),16), b1=parseInt(hex.substring(4,6),16);
+  const r2=parseInt(target.substring(0,2),16), g2=parseInt(target.substring(2,4),16), b2=parseInt(target.substring(4,6),16);
+  const mix=(a,b)=>Math.round(a+(b-a)*amount/100);
+  const toHex=v=>v.toString(16).padStart(2,'0');
+  return '#'+toHex(mix(r1,r2))+toHex(mix(g1,g2))+toHex(mix(b1,b2));
+}
+
+(function applyBrandColors(b){
+  const root = document.documentElement.style;
+  root.setProperty('--purple', b.primario);
+  root.setProperty('--purple-dark', adjust(b.primario, -18));
+  root.setProperty('--purple-soft', adjust(b.primario, 14));
+  root.setProperty('--yellow', b.secundario);
+  root.setProperty('--yellow-dark', adjust(b.secundario, -14));
+  root.setProperty('--mint', b.terciario);
+  root.setProperty('--mint-dark', adjust(b.terciario, -16));
+  root.setProperty('--raspberry', b.cuaternario);
+  root.setProperty('--text-dark', adjust(b.primario, -58, -8));
+  root.setProperty('--text-muted', adjust(b.primario, 3, -55));
+  root.setProperty('--bg', tintToward(b.primario, '#ffffff', 96));
+  root.setProperty('--border', tintToward(b.primario, '#ffffff', 91));
+  root.setProperty('--surface-tint', tintToward(b.primario, '#ffffff', 94));
+})(BRAND);
+</script>
+</head>
+<body>
+<div class="app">
+<!-- ============ SIDEBAR ============ -->
+<aside class="sidebar">
+<div class="sidebar-brand">
+<img alt="EDUWEB" id="brand-logo" src="data:image/png;base64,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" style="max-height:40px;max-width:180px;object-fit:contain;object-position:left center;display:block;margin-bottom:10px;"/>
+<div class="brand-title">EDUWEB</div>
+<div class="brand-sub">SOCIAL MEDIA INSIGHTS</div>
+</div>
+<ul class="nav-list" id="navList">
+<li class="nav-item"><div class="nav-link active" data-tab="portada">
+<svg class="ic" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"></path><path d="M5 10v10h14V10"></path></svg>
+        Portada</div></li>
+<li class="nav-item"><div class="nav-link" data-tab="resumen">
+<svg class="ic" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><path d="M4 19V9M11 19V4M18 19v-6"></path></svg>
+        Resumen Ejecutivo</div></li>
+<li class="nav-item"><div class="nav-link" data-tab="ig-organico">
+<svg class="ic" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><rect height="18" rx="5" width="18" x="3" y="3"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.2" cy="6.8" r="1"></circle></svg>
+        Instagram Orgánico</div></li>
+<li class="nav-item"><div class="nav-link" data-tab="ig-posts">
+<svg class="ic" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><rect height="14" rx="2" width="18" x="3" y="4"></rect><path d="M3 9h18"></path></svg>
+        Instagram Posts</div></li>
+<li class="nav-item"><div class="nav-link" data-tab="ig-reels">
+<svg class="ic" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><rect height="16" rx="2" width="18" x="3" y="4"></rect><path d="M8 4 6 8M14 4l-2 4M20 4l-2 4"></path></svg>
+        Instagram Reels</div></li>
+<li class="nav-item"><div class="nav-link" data-tab="ig-stories">
+<svg class="ic" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="4"></circle></svg>
+        Instagram Stories</div></li>
+<li class="nav-item"><div class="nav-link" data-tab="ig-ads">
+<svg class="ic" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><path d="M12 2v20M17 5.5c0-1.9-2-3.5-5-3.5S7 3.6 7 5.5 9 8.7 12 9s5 1.5 5 3.5-2 3.5-5 3.5-5-1.4-5-3.5"></path></svg>
+        Instagram ADS</div></li>
+<li class="nav-item"><div class="nav-link" data-tab="insights">
+<svg class="ic" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.6.6 1 1.4 1 2.5h6c0-1.1.4-1.9 1-2.5A6 6 0 0 0 12 3Z"></path></svg>
+        Insights del Periodo</div></li>
+<li class="nav-item"><div class="nav-link" data-tab="recomendaciones">
+<svg class="ic" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle><circle cx="12" cy="12" r="1"></circle></svg>
+        Recomendaciones</div></li>
+</ul>
+<div class="sidebar-footer">
+      Informe generado por<br/><strong style="color:#fff;">Be Smart Agency</strong> · Junio 2026
+    </div>
+</aside>
+<!-- ============ MAIN ============ -->
+<div class="main">
+<div class="topbar">
+<div class="period-pill">Jun 2026</div>
+<!-- Be Smart Agency logo (right) - FIJO, no cambia por cliente -->
+<svg height="38" viewbox="0 0 170 38" width="170" xmlns="http://www.w3.org/2000/svg">
+<circle cx="16" cy="19" fill="#602B7A" r="14"></circle>
+<path d="M16 10 L18.3 15.8 L24.5 16.3 L19.8 20.4 L21.2 26.5 L16 23.2 L10.8 26.5 L12.2 20.4 L7.5 16.3 L13.7 15.8 Z" fill="#FFD749"></path>
+<text fill="#602B7A" font-family="Plus Jakarta Sans, sans-serif" font-size="15" font-weight="800" x="38" y="17">Be Smart</text>
+<text fill="#F44C75" font-family="Plus Jakarta Sans, sans-serif" font-size="9.5" font-weight="600" letter-spacing="1.5" x="38" y="30">AGENCY</text>
+</svg>
+</div>
+<div class="content">
+<!-- ============ TAB: PORTADA ============ -->
+<section class="tab-panel active" id="tab-portada">
+<div class="cover-hero">
+<svg class="cover-deco" height="260" viewbox="0 0 220 260" width="220">
+<g opacity="0.5">
+<rect fill="var(--mint)" height="40" rx="8" width="16" x="150" y="0"></rect>
+<rect fill="var(--raspberry)" height="55" rx="8" width="16" x="175" y="10"></rect>
+<rect fill="var(--yellow)" height="30" rx="8" width="16" x="125" y="20"></rect>
+<rect fill="var(--purple)" height="45" rx="8" width="16" x="200" y="30"></rect>
+<rect fill="var(--mint)" height="60" rx="8" width="16" x="160" y="50"></rect>
+</g>
+</svg>
+<div class="cover-eyebrow">Be Smart · Informe mensual de rendimiento</div>
+<h1>Social Media <span>Insights</span><br/>EDUWEB</h1>
+<div class="cover-period">Periodo analizado: 01 – 30 de junio de 2026</div>
+<div class="cover-meta-grid">
+<div class="cover-meta-card">
+<div class="cm-label">Cuenta Instagram</div>
+<div class="cm-value" style="font-size:14px;">@eduweb_ve</div>
+</div>
+<div class="cover-meta-card">
+<div class="cm-label">Seguidores totales</div>
+<div class="cm-value">3,088</div>
+</div>
+<div class="cover-meta-card">
+<div class="cm-label">Contenido publicado</div>
+<div class="cm-value">28 piezas</div>
+</div>
+</div>
+</div>
+</section>
+<!-- ============ TAB: RESUMEN EJECUTIVO ============ -->
+<section class="tab-panel" id="tab-resumen">
+<h1 class="page-title">Resumen Ejecutivo</h1>
+<p class="page-sub">Vista consolidada de Instagram · Jun 2026</p>
+<div class="kpi-grid">
+<div class="kpi-card accent-raspberry">
+<div class="kpi-label">Seguidores totales</div>
+<div class="kpi-value">3,088</div>
+<span class="kpi-delta up">+18.54%</span>
+</div>
+<div class="kpi-card accent-purple">
+<div class="kpi-label">Visualizaciones totales</div>
+<div class="kpi-value">82.41K</div>
+<span class="kpi-delta down">-36.27%</span>
+</div>
+<div class="kpi-card accent-mint">
+<div class="kpi-label">Interacciones totales (posts+reels)</div>
+<div class="kpi-value">279</div>
+</div>
+<div class="kpi-card accent-yellow">
+<div class="kpi-label">Publicaciones totales</div>
+<div class="kpi-value">28</div>
+<span class="kpi-delta up">+12.00%</span>
+</div>
+</div>
+<h2 class="section-title"><span class="bar"></span>Meta Ads — resumen de inversión</h2>
+<div class="kpi-grid">
+<div class="kpi-card accent-purple">
+<div class="kpi-label">Impresiones Meta Ads</div>
+<div class="kpi-value">73.50K</div>
+<span class="kpi-delta down">-32.82%</span>
+</div>
+<div class="kpi-card accent-purple">
+<div class="kpi-label">Clics</div>
+<div class="kpi-value">1,358</div>
+<span class="kpi-delta down">-45.44%</span>
+</div>
+<div class="kpi-card accent-mint">
+<div class="kpi-label">CPC promedio</div>
+<div class="kpi-value">0.05</div>
+<span class="kpi-delta up">+25.68%</span>
+</div>
+<div class="kpi-card accent-yellow">
+<div class="kpi-label">Gasto total</div>
+<div class="kpi-value">65</div>
+<span class="kpi-delta down">-31.43%</span>
+</div>
+</div>
+<div class="audit-note" style="margin-top:22px;">
+<strong>Nota de contexto:</strong> El crecimiento de seguidores (+18.54%) se dio en un mes donde el alcance orgánico descendió (-36.27% en visualizaciones, -32.39% en alcance promedio por día). La única campaña activa de Meta Ads ("Campaña-tráfico-eduw") redujo su gasto un -31.43% frente al periodo anterior, pero mantuvo un CPC muy eficiente de 0.05.
+        </div>
+<h2 class="section-title"><span class="bar"></span>Lo más destacado del mes</h2>
+<div class="grid-2">
+<div class="panel-card">
+<h3 class="subsection-title mt-0">📍 Reel más visto del mes</h3>
+<p style="font-size:13.5px;line-height:1.7;margin:0;">Publicado el 7 de junio, el reel "Sí, lo hicimos..." lideró el ranking con 807 reproducciones, 548 de alcance y 36 me gusta, el mejor desempeño individual del mes en cualquier formato.</p>
+</div>
+<div class="panel-card">
+<h3 class="subsection-title mt-0">🎬 Post con mayor engagement</h3>
+<p style="font-size:13.5px;line-height:1.7;margin:0;">El post del 2 de junio ("Hecho en Venezuela. Avalado por el Ministerio...") alcanzó un engagement de 22.39%, el más alto del mes entre todos los formatos, pese a un alcance más modesto de 67.</p>
+</div>
+</div>
+</section>
+<!-- ============ TAB: INSTAGRAM ORGÁNICO ============ -->
+<section class="tab-panel" id="tab-ig-organico">
+<h1 class="page-title">Instagram Orgánico</h1>
+<p class="page-sub">@eduweb_ve · Jun 2026</p>
+<div class="kpi-grid">
+<div class="kpi-card accent-raspberry">
+<div class="kpi-label">Seguidores</div>
+<div class="kpi-value">3,088</div>
+<span class="kpi-delta up">+18.54%</span>
+</div>
+<div class="kpi-card accent-mint">
+<div class="kpi-label">Balance de seguidores</div>
+<div class="kpi-value">483</div>
+</div>
+<div class="kpi-card accent-yellow">
+<div class="kpi-label">Contenido total</div>
+<div class="kpi-value">28</div>
+<span class="kpi-delta up">+12.00%</span>
+</div>
+<div class="kpi-card accent-purple">
+<div class="kpi-label">Visualizaciones</div>
+<div class="kpi-value">82.41K</div>
+<span class="kpi-delta down">-36.27%</span>
+</div>
+<div class="kpi-card accent-purple">
+<div class="kpi-label">Alcance promedio por día</div>
+<div class="kpi-value">2,334.17</div>
+<span class="kpi-delta down">-32.39%</span>
+</div>
+</div>
+<h2 class="section-title"><span class="bar"></span>Demografía: sexo y edad</h2>
+<div class="panel-card">
+<div class="donut-wrap">
+<svg height="180" viewbox="0 0 42 42" width="180">
+<circle cx="21" cy="21" fill="transparent" r="15.9" stroke="var(--border)" stroke-width="6"></circle>
+<circle cx="21" cy="21" fill="transparent" r="15.9" stroke="var(--mint)" stroke-dasharray="53.6 46.4" stroke-dashoffset="25" stroke-width="6" transform="rotate(-90 21 21)"></circle>
+<circle cx="21" cy="21" fill="transparent" r="15.9" stroke="var(--purple)" stroke-dasharray="30.9 69.1" stroke-dashoffset="-28.6" stroke-width="6" transform="rotate(-90 21 21)"></circle>
+<circle cx="21" cy="21" fill="transparent" r="15.9" stroke="var(--yellow)" stroke-dasharray="15.5 84.5" stroke-dashoffset="-59.5" stroke-width="6" transform="rotate(-90 21 21)"></circle>
+</svg>
+<div class="donut-legend">
+<div><span class="legend-dot" style="background:var(--mint);"></span>Mujer — 53.6%</div>
+<div><span class="legend-dot" style="background:var(--purple);"></span>Hombre — 30.9%</div>
+<div><span class="legend-dot" style="background:var(--yellow);"></span>Desconocido — 15.5%</div>
+</div>
+<div style="flex:1;min-width:260px;">
+<h3 class="subsection-title" style="margin-top:0;">Rango de edades</h3>
+<div class="demo-list">
+<div class="demo-item"><div class="demo-label"><span>13-17</span><span>0%</span></div><div class="demo-track"><div class="demo-fill" style="width:0%;background:var(--purple);"></div></div></div>
+<div class="demo-item"><div class="demo-label"><span>18-24</span><span>2%</span></div><div class="demo-track"><div class="demo-fill" style="width:2%;background:var(--purple);"></div></div></div>
+<div class="demo-item"><div class="demo-label"><span>25-34</span><span>9%</span></div><div class="demo-track"><div class="demo-fill" style="width:9%;background:var(--purple);"></div></div></div>
+<div class="demo-item"><div class="demo-label"><span>35-44</span><span>29%</span></div><div class="demo-track"><div class="demo-fill" style="width:29%;background:var(--purple);"></div></div></div>
+<div class="demo-item"><div class="demo-label"><span>45-54</span><span>34%</span></div><div class="demo-track"><div class="demo-fill" style="width:100%;background:var(--yellow);"></div></div></div>
+<div class="demo-item"><div class="demo-label"><span>55-64</span><span>19%</span></div><div class="demo-track"><div class="demo-fill" style="width:19%;background:var(--purple);"></div></div></div>
+<div class="demo-item"><div class="demo-label"><span>65+</span><span>7%</span></div><div class="demo-track"><div class="demo-fill" style="width:7%;background:var(--purple);"></div></div></div>
+</div>
+</div>
+</div>
+</div>
+<h2 class="section-title"><span class="bar"></span>Demografía: países y ciudades</h2>
+<div class="grid-2">
+<div class="panel-card">
+<h3 class="subsection-title mt-0">Top países</h3>
+<div class="demo-list">
+<div class="demo-item"><div class="demo-label"><span>🇻🇪 Venezuela</span><span>96.29%</span></div><div class="demo-track"><div class="demo-fill" style="width:100%;background:var(--mint);"></div></div></div>
+<div class="demo-item"><div class="demo-label"><span>🇪🇸 España</span><span>0.93%</span></div><div class="demo-track"><div class="demo-fill" style="width:0.97%;background:var(--purple);"></div></div></div>
+<div class="demo-item"><div class="demo-label"><span>🇺🇸 Estados Unidos</span><span>0.89%</span></div><div class="demo-track"><div class="demo-fill" style="width:0.92%;background:var(--purple);"></div></div></div>
+<div class="demo-item"><div class="demo-label"><span>🇦🇷 Argentina</span><span>0.32%</span></div><div class="demo-track"><div class="demo-fill" style="width:0.33%;background:var(--purple);"></div></div></div>
+<div class="demo-item"><div class="demo-label"><span>🇨🇱 Chile</span><span>0.22%</span></div><div class="demo-track"><div class="demo-fill" style="width:0.23%;background:var(--purple);"></div></div></div>
+<div class="demo-item"><div class="demo-label"><span>🇨🇴 Colombia</span><span>0.19%</span></div><div class="demo-track"><div class="demo-fill" style="width:0.20%;background:var(--purple);"></div></div></div>
+<div class="demo-item"><div class="demo-label"><span>🇵🇪 Perú</span><span>0.19%</span></div><div class="demo-track"><div class="demo-fill" style="width:0.20%;background:var(--purple);"></div></div></div>
+<div class="demo-item"><div class="demo-label"><span>🇧🇷 Brasil</span><span>0.10%</span></div><div class="demo-track"><div class="demo-fill" style="width:0.10%;background:var(--purple);"></div></div></div>
+<div class="demo-item"><div class="demo-label"><span>🇪🇨 Ecuador</span><span>0.10%</span></div><div class="demo-track"><div class="demo-fill" style="width:0.10%;background:var(--purple);"></div></div></div>
+<div class="demo-item"><div class="demo-label"><span>🇨🇷 Costa Rica</span><span>0.06%</span></div><div class="demo-track"><div class="demo-fill" style="width:0.06%;background:var(--purple);"></div></div></div>
+</div>
+</div>
+<div class="panel-card">
+<h3 class="subsection-title mt-0">Top ciudades</h3>
+<div class="demo-list">
+<div class="demo-item"><div class="demo-label"><span>Caracas, Distrito Capital</span><span>25.02%</span></div><div class="demo-track"><div class="demo-fill" style="width:100%;background:var(--raspberry);"></div></div></div>
+<div class="demo-item"><div class="demo-label"><span>Valencia, Carabobo</span><span>4.19%</span></div><div class="demo-track"><div class="demo-fill" style="width:16.75%;background:var(--purple);"></div></div></div>
+<div class="demo-item"><div class="demo-label"><span>Barquisimeto, Lara</span><span>3.32%</span></div><div class="demo-track"><div class="demo-fill" style="width:13.27%;background:var(--purple);"></div></div></div>
+<div class="demo-item"><div class="demo-label"><span>Maracaibo, Zulia</span><span>3.16%</span></div><div class="demo-track"><div class="demo-fill" style="width:12.63%;background:var(--purple);"></div></div></div>
+<div class="demo-item"><div class="demo-label"><span>Maracay, Aragua</span><span>2.68%</span></div><div class="demo-track"><div class="demo-fill" style="width:10.71%;background:var(--purple);"></div></div></div>
+<div class="demo-item"><div class="demo-label"><span>San Cristóbal, Táchira</span><span>2.21%</span></div><div class="demo-track"><div class="demo-fill" style="width:8.83%;background:var(--purple);"></div></div></div>
+<div class="demo-item"><div class="demo-label"><span>Ciudad Guayana, Bolívar</span><span>2.05%</span></div><div class="demo-track"><div class="demo-fill" style="width:8.19%;background:var(--purple);"></div></div></div>
+<div class="demo-item"><div class="demo-label"><span>Guatire, Miranda</span><span>1.57%</span></div><div class="demo-track"><div class="demo-fill" style="width:6.28%;background:var(--purple);"></div></div></div>
+<div class="demo-item"><div class="demo-label"><span>Naguanagua, Carabobo</span><span>1.47%</span></div><div class="demo-track"><div class="demo-fill" style="width:5.87%;background:var(--purple);"></div></div></div>
+<div class="demo-item"><div class="demo-label"><span>Barcelona, Anzoátegui</span><span>1.44%</span></div><div class="demo-track"><div class="demo-fill" style="width:5.76%;background:var(--purple);"></div></div></div>
+</div>
+</div>
+</div>
+<h2 class="section-title"><span class="bar"></span>Ranking de hashtags</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Hashtag</th><th>Posts</th><th>Visualizaciones</th><th>Me gusta</th><th>Comentarios</th></tr></thead>
+<tbody>
+<tr><td>#edtech</td><td>2</td><td>337</td><td>16</td><td>0</td></tr>
+<tr><td>#colegiosvenezolanos</td><td>2</td><td>337</td><td>16</td><td>0</td></tr>
+<tr><td>#gestiónescolar</td><td>2</td><td>337</td><td>16</td><td>0</td></tr>
+<tr><td>#eduweb</td><td>2</td><td>337</td><td>16</td><td>0</td></tr>
+<tr><td>#controldeestudios</td><td>2</td><td>337</td><td>16</td><td>0</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<!-- ============ TAB: INSTAGRAM POSTS ============ -->
+<section class="tab-panel" id="tab-ig-posts">
+<h1 class="page-title">Instagram Posts</h1>
+<p class="page-sub">Publicaciones estáticas (imagen/carrusel) · Jun 2026</p>
+<div class="kpi-grid">
+<div class="kpi-card accent-raspberry">
+<div class="kpi-label">Posts publicados</div>
+<div class="kpi-value">3</div>
+</div>
+<div class="kpi-card accent-mint">
+<div class="kpi-label">Engagement</div>
+<div class="kpi-value">12.31</div>
+</div>
+<div class="kpi-card accent-purple">
+<div class="kpi-label">Alcance promedio por post</div>
+<div class="kpi-value">173.33</div>
+</div>
+<div class="kpi-card accent-yellow">
+<div class="kpi-label">Interacciones totales</div>
+<div class="kpi-value">64</div>
+</div>
+</div>
+<div class="chip-row">
+<span class="chip">❤️ Me gusta: 46</span>
+<span class="chip">💬 Comentarios: 0</span>
+<span class="chip">🔖 Guardados: 10</span>
+<span class="chip">↗️ Compartidos: 8</span>
+</div>
+<h2 class="section-title"><span class="bar"></span>Ranking de posts</h2>
+<div class="feed-grid">
+<div class="feed-card">
+<div class="feed-embed">
+<span class="rank-badge">#1</span><span class="type-badge">POST</span>
+<blockquote class="instagram-media" data-instgrm-captioned="" data-instgrm-permalink="https://www.instagram.com/p/DZOMAcyDUVZ/" data-instgrm-version="14" style="background:#FFF; border:0; margin:0; max-width:100%; min-width:326px; padding:0; width:100%;"></blockquote>
+</div>
+<div class="feed-body">
+<div class="feed-date">5 jun 2026 · 18:53</div>
+<p class="feed-caption">"🇻🇪 Hecho en Venezuela. Seguimos los lineamiento..."</p>
+<div class="feed-metrics">
+<span class="feed-metric">519 impresiones</span>
+<span class="feed-metric mint">303 alcance</span>
+<span class="feed-metric raspberry">21 me gusta</span>
+<span class="feed-metric">11.55 engagement</span>
+</div>
+<a class="feed-link" href="https://www.instagram.com/p/DZOMAcyDUVZ/" rel="noopener" target="_blank">Ver publicación
+                <svg fill="none" stroke="currentColor" stroke-width="2.4" viewbox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"></path></svg>
+</a>
+</div>
+</div>
+<div class="feed-card">
+<div class="feed-embed">
+<span class="rank-badge">#2</span><span class="type-badge">POST</span>
+<blockquote class="instagram-media" data-instgrm-captioned="" data-instgrm-permalink="https://www.instagram.com/p/DaEOXZzt8mK/" data-instgrm-version="14" style="background:#FFF; border:0; margin:0; max-width:100%; min-width:326px; padding:0; width:100%;"></blockquote>
+</div>
+<div class="feed-body">
+<div class="feed-date">26 jun 2026 · 18:36</div>
+<p class="feed-caption">"En Eduweb, Sistema de Gestión Escolar, expresamos..."</p>
+<div class="feed-metrics">
+<span class="feed-metric">266 impresiones</span>
+<span class="feed-metric mint">150 alcance</span>
+<span class="feed-metric raspberry">14 me gusta</span>
+<span class="feed-metric">9.33 engagement</span>
+</div>
+<a class="feed-link" href="https://www.instagram.com/p/DaEOXZzt8mK/" rel="noopener" target="_blank">Ver publicación
+                <svg fill="none" stroke="currentColor" stroke-width="2.4" viewbox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"></path></svg>
+</a>
+</div>
+</div>
+<div class="feed-card">
+<div class="feed-embed">
+<span class="rank-badge">#3</span><span class="type-badge">POST</span>
+<blockquote class="instagram-media" data-instgrm-captioned="" data-instgrm-permalink="https://www.instagram.com/p/DZGXgrZCJP2/" data-instgrm-version="14" style="background:#FFF; border:0; margin:0; max-width:100%; min-width:326px; padding:0; width:100%;"></blockquote>
+</div>
+<div class="feed-body">
+<div class="feed-date">2 jun 2026 · 18:00</div>
+<p class="feed-caption">"🇻🇪 Hecho en Venezuela. Avalado por el Ministerio..."</p>
+<div class="feed-metrics">
+<span class="feed-metric">156 impresiones</span>
+<span class="feed-metric mint">67 alcance</span>
+<span class="feed-metric raspberry">11 me gusta</span>
+<span class="feed-metric">22.39 engagement</span>
+</div>
+<a class="feed-link" href="https://www.instagram.com/p/DZGXgrZCJP2/" rel="noopener" target="_blank">Ver publicación
+                <svg fill="none" stroke="currentColor" stroke-width="2.4" viewbox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"></path></svg>
+</a>
+</div>
+</div>
+</div>
+</section>
+<!-- ============ TAB: INSTAGRAM REELS ============ -->
+<section class="tab-panel" id="tab-ig-reels">
+<h1 class="page-title">Instagram Reels</h1>
+<p class="page-sub">Jun 2026</p>
+<div class="kpi-grid">
+<div class="kpi-card accent-raspberry">
+<div class="kpi-label">Reels publicados</div>
+<div class="kpi-value">6</div>
+<span class="kpi-delta down">-25.00%</span>
+</div>
+<div class="kpi-card accent-mint">
+<div class="kpi-label">Engagement</div>
+<div class="kpi-value">9.94</div>
+<span class="kpi-delta up">+2.94%</span>
+</div>
+<div class="kpi-card accent-purple">
+<div class="kpi-label">Alcance promedio por reel</div>
+<div class="kpi-value">360.67</div>
+<span class="kpi-delta down">-47.36%</span>
+</div>
+<div class="kpi-card accent-yellow">
+<div class="kpi-label">Interacciones totales</div>
+<div class="kpi-value">215</div>
+<span class="kpi-delta down">-59.36%</span>
+</div>
+</div>
+<div class="chip-row">
+<span class="chip">❤️ Me gusta: 132 (-53.02%)</span>
+<span class="chip">💬 Comentarios: 22 (-60.00%)</span>
+<span class="chip">🔖 Guardados: 20 (-82.46%)</span>
+<span class="chip">↗️ Compartidos: 41 (-48.10%)</span>
+</div>
+<h2 class="section-title"><span class="bar"></span>Ranking de reels (ordenado por me gusta)</h2>
+<div class="feed-grid">
+<div class="feed-card">
+<div class="feed-embed">
+<span class="rank-badge">#1</span><span class="type-badge">REEL</span>
+<blockquote class="instagram-media" data-instgrm-captioned="" data-instgrm-permalink="https://www.instagram.com/reel/DZTPfDrB2Ig/" data-instgrm-version="14" style="background:#FFF; border:0; margin:0; max-width:100%; min-width:326px; padding:0; width:100%;"></blockquote>
+</div>
+<div class="feed-body">
+<div class="feed-date">7 jun 2026 · 18:00</div>
+<p class="feed-caption">"Sí, lo hicimos. 🎤🎶 Porque en EduWeb sabemos que..."</p>
+<div class="feed-metrics">
+<span class="feed-metric">807 reprod.</span>
+<span class="feed-metric mint">548 alcance</span>
+<span class="feed-metric raspberry">36 me gusta</span>
+<span class="feed-metric">12.23 eng.</span>
+</div>
+<a class="feed-link" href="https://www.instagram.com/reel/DZTPfDrB2Ig/" rel="noopener" target="_blank">Ver reel
+                <svg fill="none" stroke="currentColor" stroke-width="2.4" viewbox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"></path></svg>
+</a>
+</div>
+</div>
+<div class="feed-card">
+<div class="feed-embed">
+<span class="rank-badge">#2</span><span class="type-badge">REEL</span>
+<blockquote class="instagram-media" data-instgrm-captioned="" data-instgrm-permalink="https://www.instagram.com/reel/DZvnuRlq8WU/" data-instgrm-version="14" style="background:#FFF; border:0; margin:0; max-width:100%; min-width:326px; padding:0; width:100%;"></blockquote>
+</div>
+<div class="feed-body">
+<div class="feed-date">18 jun 2026 · 18:30</div>
+<p class="feed-caption">"Un colegio llegó a nosotros con un problema que no..."</p>
+<div class="feed-metrics">
+<span class="feed-metric">471 reprod.</span>
+<span class="feed-metric mint">366 alcance</span>
+<span class="feed-metric raspberry">25 me gusta</span>
+<span class="feed-metric">9.56 eng.</span>
+</div>
+<a class="feed-link" href="https://www.instagram.com/reel/DZvnuRlq8WU/" rel="noopener" target="_blank">Ver reel
+                <svg fill="none" stroke="currentColor" stroke-width="2.4" viewbox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"></path></svg>
+</a>
+</div>
+</div>
+<div class="feed-card">
+<div class="feed-embed">
+<span class="rank-badge">#3</span><span class="type-badge">REEL</span>
+<blockquote class="instagram-media" data-instgrm-captioned="" data-instgrm-permalink="https://www.instagram.com/reel/DZn5UF1KNum/" data-instgrm-version="14" style="background:#FFF; border:0; margin:0; max-width:100%; min-width:326px; padding:0; width:100%;"></blockquote>
+</div>
+<div class="feed-body">
+<div class="feed-date">15 jun 2026 · 18:30</div>
+<p class="feed-caption">""Es que el sistema debe ser muy complicado." Es l..."</p>
+<div class="feed-metrics">
+<span class="feed-metric">467 reprod.</span>
+<span class="feed-metric mint">331 alcance</span>
+<span class="feed-metric raspberry">22 me gusta</span>
+<span class="feed-metric">11.78 eng.</span>
+</div>
+<a class="feed-link" href="https://www.instagram.com/reel/DZn5UF1KNum/" rel="noopener" target="_blank">Ver reel
+                <svg fill="none" stroke="currentColor" stroke-width="2.4" viewbox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"></path></svg>
+</a>
+</div>
+</div>
+<div class="feed-card">
+<div class="feed-embed">
+<span class="rank-badge">#4</span><span class="type-badge">REEL</span>
+<blockquote class="instagram-media" data-instgrm-captioned="" data-instgrm-permalink="https://www.instagram.com/reel/DZYcdtnBDUN/" data-instgrm-version="14" style="background:#FFF; border:0; margin:0; max-width:100%; min-width:326px; padding:0; width:100%;"></blockquote>
+</div>
+<div class="feed-body">
+<div class="feed-date">9 jun 2026 · 18:30</div>
+<p class="feed-caption">"Un colegio se construye durante años. Su historia..."</p>
+<div class="feed-metrics">
+<span class="feed-metric">453 reprod.</span>
+<span class="feed-metric mint">337 alcance</span>
+<span class="feed-metric raspberry">19 me gusta</span>
+<span class="feed-metric">7.72 eng.</span>
+</div>
+<a class="feed-link" href="https://www.instagram.com/reel/DZYcdtnBDUN/" rel="noopener" target="_blank">Ver reel
+                <svg fill="none" stroke="currentColor" stroke-width="2.4" viewbox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"></path></svg>
+</a>
+</div>
+</div>
+<div class="feed-card">
+<div class="feed-embed">
+<span class="rank-badge">#5</span><span class="type-badge">REEL</span>
+<blockquote class="instagram-media" data-instgrm-captioned="" data-instgrm-permalink="https://www.instagram.com/reel/DZdmKJdBCDy/" data-instgrm-version="14" style="background:#FFF; border:0; margin:0; max-width:100%; min-width:326px; padding:0; width:100%;"></blockquote>
+</div>
+<div class="feed-body">
+<div class="feed-date">11 jun 2026 · 18:30</div>
+<p class="feed-caption">"Compraste un sistema. Pero lo que realmente necesi..."</p>
+<div class="feed-metrics">
+<span class="feed-metric">470 reprod.</span>
+<span class="feed-metric mint">343 alcance</span>
+<span class="feed-metric raspberry">16 me gusta</span>
+<span class="feed-metric">8.45 eng.</span>
+</div>
+<a class="feed-link" href="https://www.instagram.com/reel/DZdmKJdBCDy/" rel="noopener" target="_blank">Ver reel
+                <svg fill="none" stroke="currentColor" stroke-width="2.4" viewbox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"></path></svg>
+</a>
+</div>
+</div>
+<div class="feed-card">
+<div class="feed-embed">
+<span class="rank-badge">#6</span><span class="type-badge">REEL</span>
+<blockquote class="instagram-media" data-instgrm-captioned="" data-instgrm-permalink="https://www.instagram.com/reel/DZ561jSqZf_/" data-instgrm-version="14" style="background:#FFF; border:0; margin:0; max-width:100%; min-width:326px; padding:0; width:100%;"></blockquote>
+</div>
+<div class="feed-body">
+<div class="feed-date">22 jun 2026 · 18:30</div>
+<p class="feed-caption">"¿Sabes exactamente qué puede hacer EduWeb por tu i..."</p>
+<div class="feed-metrics">
+<span class="feed-metric">341 reprod.</span>
+<span class="feed-metric mint">239 alcance</span>
+<span class="feed-metric raspberry">14 me gusta</span>
+<span class="feed-metric">7.95 eng.</span>
+</div>
+<a class="feed-link" href="https://www.instagram.com/reel/DZ561jSqZf_/" rel="noopener" target="_blank">Ver reel
+                <svg fill="none" stroke="currentColor" stroke-width="2.4" viewbox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"></path></svg>
+</a>
+</div>
+</div>
+</div>
+</section>
+<!-- ============ TAB: INSTAGRAM STORIES ============ -->
+<section class="tab-panel" id="tab-ig-stories">
+<h1 class="page-title">Instagram Stories</h1>
+<p class="page-sub">Jun 2026</p>
+<div class="kpi-grid">
+<div class="kpi-card accent-raspberry">
+<div class="kpi-label">Historias publicadas</div>
+<div class="kpi-value">19</div>
+<span class="kpi-delta up">+11.76%</span>
+</div>
+<div class="kpi-card accent-mint">
+<div class="kpi-label">Impresiones</div>
+<div class="kpi-value">472</div>
+<span class="kpi-delta down">-12.59%</span>
+</div>
+<div class="kpi-card accent-purple">
+<div class="kpi-label">Alcance promedio por story</div>
+<div class="kpi-value">24.53</div>
+<span class="kpi-delta down">-21.92%</span>
+</div>
+</div>
+<div class="audit-note" style="border-left-color:var(--mint);background:linear-gradient(135deg, color-mix(in srgb, var(--mint) 10%, transparent), color-mix(in srgb, var(--purple) 5%, transparent));margin:20px 0 6px;">
+<strong style="color:var(--success);">Story destacada:</strong> La historia publicada el 9 de junio a las 18:32 lideró el ranking del mes con 41 impresiones y 40 de alcance. Casi la mitad de las historias del mes (9 de 19) se concentraron en la última semana (26–28 de junio).
+        </div>
+<h2 class="section-title"><span class="bar"></span>Ranking de historias (19 historias, ordenado por impresiones)</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Publicado</th><th>Texto</th><th>Impresiones</th><th>Alcance</th><th>Respuestas</th><th>Atrás</th><th>Adelante</th><th>Salidas</th></tr></thead>
+<tbody>
+<tr><td>9 jun 2026<br/>18:32</td><td>-</td><td class="pill-num">41</td><td>40</td><td>0</td><td>0</td><td>15</td><td>21</td></tr>
+<tr><td>7 jun 2026<br/>18:03</td><td>-</td><td class="pill-num">39</td><td>37</td><td>0</td><td>1</td><td>20</td><td>14</td></tr>
+<tr><td>11 jun 2026<br/>18:38</td><td>-</td><td class="pill-num">36</td><td>35</td><td>0</td><td>0</td><td>17</td><td>11</td></tr>
+<tr><td>18 jun 2026<br/>18:40</td><td>-</td><td class="pill-num">33</td><td>33</td><td>0</td><td>1</td><td>26</td><td>13</td></tr>
+<tr><td>15 jun 2026<br/>18:34</td><td>-</td><td class="pill-num">33</td><td>32</td><td>0</td><td>0</td><td>12</td><td>17</td></tr>
+<tr><td>22 jun 2026<br/>18:31</td><td>-</td><td class="pill-num">32</td><td>32</td><td>0</td><td>2</td><td>17</td><td>10</td></tr>
+<tr><td>26 jun 2026<br/>16:38</td><td>-</td><td class="pill-num">22</td><td>21</td><td>0</td><td>3</td><td>21</td><td>0</td></tr>
+<tr><td>28 jun 2026<br/>14:06</td><td>-</td><td class="pill-num">21</td><td>21</td><td>0</td><td>1</td><td>19</td><td>0</td></tr>
+<tr><td>28 jun 2026<br/>14:03</td><td>-</td><td class="pill-num">21</td><td>21</td><td>0</td><td>2</td><td>22</td><td>0</td></tr>
+<tr><td>28 jun 2026<br/>14:00</td><td>-</td><td class="pill-num">21</td><td>21</td><td>0</td><td>1</td><td>20</td><td>0</td></tr>
+<tr><td>26 jun 2026<br/>16:39</td><td>-</td><td class="pill-num">21</td><td>21</td><td>0</td><td>2</td><td>20</td><td>0</td></tr>
+<tr><td>26 jun 2026<br/>16:43</td><td>-</td><td class="pill-num">20</td><td>20</td><td>0</td><td>1</td><td>16</td><td>2</td></tr>
+<tr><td>26 jun 2026<br/>16:40</td><td>-</td><td class="pill-num">20</td><td>20</td><td>0</td><td>2</td><td>18</td><td>0</td></tr>
+<tr><td>26 jun 2026<br/>16:38</td><td>-</td><td class="pill-num">20</td><td>20</td><td>0</td><td>0</td><td>19</td><td>0</td></tr>
+<tr><td>28 jun 2026<br/>14:08</td><td>-</td><td class="pill-num">19</td><td>19</td><td>0</td><td>1</td><td>18</td><td>0</td></tr>
+<tr><td>26 jun 2026<br/>17:25</td><td>-</td><td class="pill-num">19</td><td>19</td><td>0</td><td>0</td><td>16</td><td>1</td></tr>
+<tr><td>26 jun 2026<br/>16:50</td><td>-</td><td class="pill-num">19</td><td>19</td><td>0</td><td>0</td><td>17</td><td>1</td></tr>
+<tr><td>26 jun 2026<br/>16:47</td><td>-</td><td class="pill-num">19</td><td>19</td><td>0</td><td>1</td><td>18</td><td>0</td></tr>
+<tr><td>2 jun 2026<br/>19:50</td><td>-</td><td class="pill-num">16</td><td>16</td><td>0</td><td>0</td><td>13</td><td>2</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<!-- ============ TAB: INSTAGRAM ADS ============ -->
+<section class="tab-panel" id="tab-ig-ads">
+<h1 class="page-title">Instagram ADS</h1>
+<p class="page-sub">Meta Ads · EDUWEB · Jun 2026</p>
+<div class="kpi-grid">
+<div class="kpi-card accent-raspberry">
+<div class="kpi-label">Impresiones</div>
+<div class="kpi-value">73.50K</div>
+<span class="kpi-delta down">-32.82%</span>
+</div>
+<div class="kpi-card accent-mint">
+<div class="kpi-label">Alcance</div>
+<div class="kpi-value">53.60K</div>
+<span class="kpi-delta down">-17.51%</span>
+</div>
+<div class="kpi-card accent-purple">
+<div class="kpi-label">Clics</div>
+<div class="kpi-value">1,358</div>
+<span class="kpi-delta down">-45.44%</span>
+</div>
+<div class="kpi-card accent-yellow">
+<div class="kpi-label">Gasto total</div>
+<div class="kpi-value">65</div>
+<span class="kpi-delta down">-31.43%</span>
+</div>
+</div>
+<div class="kpi-grid">
+<div class="kpi-card accent-purple">
+<div class="kpi-label">CPM</div>
+<div class="kpi-value">0.88</div>
+<span class="kpi-delta up">+2.07%</span>
+</div>
+<div class="kpi-card accent-mint">
+<div class="kpi-label">CPC</div>
+<div class="kpi-value">0.05</div>
+<span class="kpi-delta up">+25.68%</span>
+</div>
+<div class="kpi-card accent-raspberry">
+<div class="kpi-label">CTR</div>
+<div class="kpi-value">1.85</div>
+<span class="kpi-delta down">-18.79%</span>
+</div>
+</div>
+<div class="audit-note" style="margin-top:22px;">
+          La inversión del mes se concentró en una única campaña de tráfico ("Campaña-tráfico-eduw"), orientada a generar clics hacia el enlace externo de EduWeb. El gasto se redujo un -31.43% frente al periodo anterior, pero el CPC mejoró a 0.05 (+25.68% de eficiencia), lo que indica una pauta más rentable pese al menor presupuesto.
+        </div>
+<h2 class="section-title"><span class="bar"></span>Ranking de campañas</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Actualizado</th><th>Campaña</th><th>Impresiones</th><th>Alcance</th><th>Clics</th><th>CPM</th><th>CPC</th><th>CTR</th><th>Gasto</th></tr></thead>
+<tbody>
+<tr><td>14 jul 2026<br/>14:55</td><td>Campaña-tráfico-eduw<br/><span style="color:var(--text-muted);font-size:11px;">OUTCOME_TRAFFIC</span></td><td class="pill-num">73.5K</td><td>51.52K</td><td>1,358</td><td>0.88</td><td>0.05</td><td>1.85</td><td class="pill-num">65</td></tr>
+</tbody>
+</table>
+</div>
+<p class="small-note">Datos de campaña actualizados al 14 de julio de 2026, correspondientes al periodo del 01 al 30 de junio de 2026. Se registró 1 campaña activa, con 1,379 clics en el enlace como resultado principal.</p>
+</section>
+<!-- ============ TAB: INSIGHTS DEL PERIODO ============ -->
+<section class="tab-panel" id="tab-insights">
+<h1 class="page-title">💡 Insights del Periodo</h1>
+<p class="page-sub">Lectura estratégica de los resultados · Junio 2026</p>
+<div class="text-block insights">
+<ul>
+<li><strong>Crecimiento de seguidores pese a menor alcance orgánico:</strong> la cuenta sumó 483 seguidores netos (+18.54%, total 3,088) en un mes donde las visualizaciones cayeron -36.27% y el alcance promedio por día bajó -32.39%, lo que sugiere que el crecimiento respondió más a factores externos (posible efecto de la pauta de Meta Ads o boca a boca) que a descubrimiento orgánico masivo.</li>
+<li><strong>Los reels concentran el mejor desempeño de alcance:</strong> con solo 6 piezas (-25.00% vs el mes anterior), los reels promediaron 360.67 de alcance por publicación, más del doble que los posts (173.33). El reel del 7 de junio ("Sí, lo hicimos...") fue el contenido más visto del mes con 807 reproducciones y 548 de alcance.</li>
+<li><strong>Caída fuerte en interacciones de reels:</strong> a pesar del buen alcance, las interacciones en reels cayeron -59.36% (215 en total), con descensos marcados en guardados (-82.46%) y comentarios (-60.00%), lo que indica que el formato atrae vistas pero genera menos conversación que en meses anteriores.</li>
+<li><strong>Bajo volumen de posts estáticos con alto engagement puntual:</strong> solo se publicaron 3 posts en el mes, pero el del 2 de junio logró el engagement más alto de todo el contenido (22.39%), aunque con el alcance más bajo (67). Esto muestra que el formato estático, aunque poco usado, resulta muy eficiente en engagement relativo.</li>
+<li><strong>Historias concentradas al cierre de mes:</strong> de las 19 historias publicadas (+11.76%), 9 se concentraron entre el 26 y el 28 de junio, con impresiones bajas (19-22 cada una) comparadas con el pico del 9 de junio (41 impresiones), sugiriendo contenido de refuerzo o cierre de campaña más que historias de alto impacto individual.</li>
+<li><strong>Meta Ads mantiene eficiencia pese a menor inversión:</strong> el gasto bajó -31.43% (a 65) y los clics cayeron -45.44% (1,358), pero el CPC mejoró a 0.05 (+25.68% de eficiencia) y el CPM se mantuvo estable (0.88), confirmando que la única campaña de tráfico activa sigue siendo costo-efectiva incluso con menos presupuesto.</li>
+</ul>
+</div>
+</section>
+<!-- ============ TAB: RECOMENDACIONES ============ -->
+<section class="tab-panel" id="tab-recomendaciones">
+<h1 class="page-title">🎯 Recomendaciones</h1>
+<p class="page-sub">Líneas de acción propuestas para Julio 2026</p>
+<div class="text-block recomendaciones">
+<ul>
+<li><strong>1. Aumentar la frecuencia de posts estáticos de alto valor:</strong> dado que el post del 2 de junio logró el mayor engagement del mes (22.39%) con una inversión de formato mínima, se recomienda producir más contenido estático institucional/educativo para capitalizar ese nivel de respuesta.</li>
+<li><strong>2. Revisar el guion y CTA de los reels:</strong> aunque los reels siguen liderando en alcance, la caída de -59.36% en interacciones sugiere fatiga de formato; se sugiere reforzar los primeros 3 segundos (hook) y cerrar cada pieza con una pregunta o CTA explícito para reactivar comentarios y guardados.</li>
+<li><strong>3. Distribuir las historias a lo largo del mes:</strong> en vez de concentrar 9 de 19 historias en la última semana de junio, repartir el calendario de forma más uniforme ayudaría a mantener un alcance diario más constante, en línea con el pico registrado el 9 de junio.</li>
+<li><strong>4. Mantener la inversión en Meta Ads priorizando eficiencia sobre volumen:</strong> con un CPC de apenas 0.05 y mejora del 25.68% en eficiencia, se recomienda evaluar un incremento moderado de presupuesto en julio para la campaña de tráfico, capitalizando el buen desempeño de costo por clic antes de escalar a nuevas campañas.</li>
+</ul>
+</div>
+</section>
+</div>
+</div>
+</div>
+<script>
+document.querySelectorAll('.nav-link').forEach(function(link){
+  link.addEventListener('click', function(){
+    document.querySelectorAll('.nav-link').forEach(function(l){ l.classList.remove('active'); });
+    document.querySelectorAll('.tab-panel').forEach(function(p){ p.classList.remove('active'); });
+    this.classList.add('active');
+    var tab = this.getAttribute('data-tab');
+    var panel = document.getElementById('tab-' + tab);
+    if(panel){ panel.classList.add('active'); }
+    document.querySelector('.content').scrollTo({top:0, behavior:'instant'});
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+});
+</script>
+<script async="" src="//www.instagram.com/embed.js"></script></body>
+</html>
